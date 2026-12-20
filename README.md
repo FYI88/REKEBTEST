@@ -58,7 +58,7 @@ Three roles: **passenger**, **driver**, **admin**. The UI is in French.
 
 ### Android APK for demo day
 
-Download the [Android prerelease v0.1.0-demo.2](https://github.com/FYI88/RKEBPROJECT/releases/tag/v0.1.0-demo.2). Choose the APK under **Assets**. Includes the Rkeb launcher and splash logo. Android 7.0+; debug-signed prototype; physical-phone checks remain necessary.
+Download the [Android prerelease v0.1.0-demo.6](https://github.com/FYI88/REKEBTEST/releases/tag/v0.1.0-demo.6). Choose the APK under **Assets**. Includes the Rkeb launcher and splash logo. Android 7.0+; debug-signed prototype; physical-phone checks remain necessary.
 
 An Android demo wrapper is included in `android/`. The built APK is at `android/app/build/outputs/apk/debug/app-debug.apk` (generated locally, not tracked in Git). See [Android installation and rebuild instructions](docs/ANDROID-DEMO.md). The demo screens and assets are bundled for offline use; real login and external links require internet access.
 
@@ -70,12 +70,12 @@ The supplied survey export contains **1,000 response rows**: 73.8% positive carp
 
 The shared footer links to `/about` (project, Chetaine Younes, ENSA academic context and potential collaborations), `/help` (searchable FAQ), `/safety` (boarding checks and prototype limitations), and `/contact` (feedback preparation and GitHub issues). Afriquia is a potential fuel-partnership idea only: there is no confirmed contract or discount.
 
-Requires **Node.js 20+** and npm.
+Use **Node.js 24** and npm for the tested toolchain. The APK above is the existing demo release, not a build of the changes in this branch.
 
 ```bash
-git clone https://github.com/FYI88/RKEBPROJECT.git
-cd RKEBPROJECT
-npm install
+git clone https://github.com/FYI88/REKEBTEST.git
+cd REKEBTEST
+npm ci
 cp .env.example .env     # optional: demo mode works without any Supabase keys
 npm run dev              # http://localhost:8080
 ```
@@ -93,45 +93,21 @@ Open <http://localhost:8080>, click **"Essayer sans compte"** (landing) or **"En
 | Data | `src/lib/demo-data.ts` + state saved in `localStorage` (`rkeb-demo-state-v1`) | Postgres tables protected by RLS |
 | Reset | Profile → **Recommencer la démo** | n/a |
 
-The rule is simple: **a Supabase session means database, no session means demo.** The app never breaks if the backend is missing.
+**A Supabase session means real data; a signed-in empty or failed query stays empty or failed.** Demo rides never replace live results. Real reservations require the booking migration and a verified pilot configuration. See [the release checks](docs/COMMUTE-REVIEW.md).
 
 ---
 
 ## Feature overview
 
-### For passengers
-- **Trip discovery** with free-text search (driver, neighborhood, pickup, car), sort (time / free seats / best rating), filters (morning 07:30 or evening 17:00 slot, car or motorbike, neighborhood, free seats only, favorites) and a **Last minute** strip.
-- **Favorites**: heart a ride card to keep it handy and filter on it.
-- **Ride detail**: driver profile with verified badge, car, plate, vibe, reviews, multi-pickup route (with estimated time at each pickup), share-trip link and **SOS**.
-- **Booking** with three payment methods (Wallet 5 DH, 50-point card, weekly fuel pool), with balance/points validation and live seat count.
-- **Tickets**: upcoming / history tabs, unique QR boarding code per ticket, cancellation with confirmation and automatic refund, star rating of the driver.
-- **Wallet**: balance, cash top-up request (BDE desk, admin validates), points card with progress to the next free ride, fuel-pool subscription, full transaction history that reflects every booking and refund.
-- **Trip chat**: persistent per-ride conversation, quick replies, phone number hidden (the demo driver answers automatically).
-- **Impact card** on the profile: estimated DH saved vs taxi, CO₂ avoided and time gained.
+### Search, book, and meet
+- Choose a day, direction, and neighborhood first. Compare ride cards by departure, arrival, pickup, availability, and the 5 DH price. A saved commute is a search shortcut, not a reservation.
+- Choose a pickup before committing. Demo stop times are simulated. If a live stop time is not recorded, the app shows the trip departure separately instead of estimating pickup.
+- Signed-in booking and cancellation use the wallet and require the database migration. Demo mode illustrates three payment choices; it does not process payments.
+- A minimal read-only copy of an upcoming ticket can be shown offline in an already loaded app when the same identity is available. No student documents or car plates are stored in that copy. A cold offline launch is not guaranteed.
+- When there is no matching ride, the request form keeps the date, direction, and neighborhood. The signed-in form creates shareable text, not a live request. Driver publication uses the signed-in driver identity.
 
-### For drivers
-- **Publish a ride**: slot, neighborhood, date, time, vehicle (car/motorbike), seats, optional car model and plate, multiple pickups, recurring and last-minute options. In demo mode it appears instantly in discovery; with a real session it is inserted in Supabase.
-- **My published rides** list with removal (demo mode).
-- Earn 5 DH + 10 eco-points per seat filled; **Top helpers** leaderboard.
-
-### Requests, groups, tracking and safety
-- **Ride requests** (`/requests`): passengers post "I need a ride from X at Y"; drivers see a request board and offer a seat. In the prototype a driver answers your request after a few seconds so you can see the full loop.
-- **Groups and fuel pool** (`/groups`): join or create a regular carpool group, split the weekly fuel (your share is debited from the wallet and logged), and chat with the group.
-- **Live tracking** (`/track/$tripId`): simulated driver progress with ETA, stage notifications, the car plate to verify, SOS and share-trip.
-- **Boarding PIN**: every ticket has a 4-digit code the passenger gives the driver after checking the plate. The driver validates it, which credits +5 DH and +10 eco-points.
-- **Reports and block**: report a driver from the ride page, the chat or the tracking page, and optionally block them (their rides vanish from your search). Blocked users are listed and reversible in the profile.
-- **Driver dashboard** (`/driver`): earnings, passengers helped, weekly gains chart, next ride manifest with PIN validation, published rides, history. 0% commission.
-### For admins
-- **Control tower** (`/admin`): KPIs, weekly rides chart, CNE + email verification queue, cash top-up approvals, ride moderation with search.
-- **Suspending a ride removes it from passenger discovery** (and can be reversed).
-- Access guard: real admins or demo mode only.
-
-### Platform
-- Three themes: **ENSA** (default; institutional blue/amber), **Tanger** (opt-in Billet de Tanger), **Nuit** (opt-in dark), persisted and applied before first paint (no flash).
-- Persistent notifications (unread counter, mark all as read).
-- Toast feedback for every important action.
-- Installable web app manifest, French 404 and error pages, per-route page titles.
-- Runs without Supabase keys (the client falls back safely).
+### Demo-only flows
+Tracking, alerts and SOS, group funds and chat, live request matching, rating, admin controls, and boarding PIN/QR are simulations or placeholders. They are not rider safety features, actual notifications, or a verified boarding or payment system.
 
 ---
 
@@ -186,13 +162,13 @@ The rule is simple: **a Supabase session means database, no session means demo.*
 1. **Find a ride** on `/app`:
    - Pick **Matin 7h30** (to ENSA) or **Soir 17h** (from ENSA).
    - Type in the search box (driver, neighborhood, pickup, car), choose a sort order, filter by **Voiture / Moto**, **Places libres**, neighborhood or **Favoris**.
-   - Tap the heart on a card to favorite it. Check the **Last minute** strip for rides leaving soon.
+   - Tap the heart on a card to favorite it.
 2. **Open a ride** by tapping its card. Review the driver, car, plate, vibe, reviews and the pickups with estimated times.
 3. **Choose your pickup** (the one closest to home).
 4. **Choose how to pay**: Wallet (5 DH), Carte de points (50 pts) or Cotisation essence. Insufficient balance or points are flagged before booking.
 5. Click **Réserver ma place**. A toast and a confirmation dialog appear; the seat counter drops by one and, with Wallet, 5 DH is debited and logged.
 6. **Chat** with the driver via **Écrire (sans partager ton numéro)**. Use quick replies ("Je suis au pickup") or type a message. Your number stays hidden.
-7. **Stay safe**: **Partager le trajet** copies (or shares) the ride link for a relative; **SOS** → **Alerter maintenant** notifies the emergency contact and ENSA administration (simulated in the prototype).
+7. **Stay safe**: **Partager le trajet** copies (or shares) the ride link for a relative; **SOS** → **Alerter maintenant** shows a simulation; it does not notify anyone.
 8. **Board**: open `/trips` → **À venir** → **QR d'embarquement** and show the code to the driver.
 9. **Cancel if needed**: **Annuler** → confirm. Wallet payments are refunded (+5 DH), points are re-credited.
 10. **Rate the driver**: in **Historique**, tap 1–5 stars.
@@ -300,19 +276,14 @@ cp .env.example .env
 # Never put a service_role key in the client and never commit .env
 ```
 
-Then, in the Supabase SQL editor, **in this order**:
+Apply these files to a disposable Supabase project, in order:
 
-| # | File | Purpose |
-|---|---|---|
-| 1 | `supabase/schema.sql` | 7 tables, full RLS, `is_admin()` security-definer function, privilege-escalation trigger, private `card-photos` bucket |
-| 2 | `supabase/seed.sql` | 8 demo rides with relative dates (no duplicates) |
-| 3 | `supabase/migration-auth.sql` | Auto-create the profile at signup + admin email exception |
-| 4 | — | Sign up once with the admin email in the app |
-| 5 | `supabase/admin.sql` | Promote that account to admin and verified |
+1. `supabase/schema.sql`: tables, RLS and private document storage.
+2. `supabase/migration-auth.sql`: profile creation at signup.
+3. `supabase/migration-booking-integrity.sql`: transactional wallet booking and cancellation, with restricted rider data.
 
-Tip: in Supabase → Authentication → Email, disable **Confirm email** for instant password signups during a demo.
+The local app already contains demo data. Do not load `supabase/seed.sql` into production; it is optional for a disposable database. Keep normal email confirmation enabled for a real pilot. Live operator onboarding and recharge administration are outside this test flow. Read the [booking release guide](supabase/BOOKING-RELEASE.md) before an existing-data rollout.
 
-**Data policy**: `trips` and `ratings` are publicly readable; `bookings`, `wallet_transactions`, `messages`, `recharge_requests` are readable/writable by their owner only; `role` and `verified` can only be changed by an admin. Drivers insert their own trips (`driver_id = auth.uid()`).
 
 ---
 
@@ -321,7 +292,7 @@ Tip: in Supabase → Authentication → Email, disable **Confirm email** for ins
 ```text
 .
 ├── public/                    logo (normal + inverted), favicon, app icon, manifest.webmanifest
-├── supabase/                  schema.sql · seed.sql · migration-auth.sql · admin.sql
+├── supabase/                  schema, auth and booking migrations, and acceptance tests
 ├── src/
 │   ├── routes/                TanStack Start file routes (thin wrappers + page metadata)
 │   ├── components/
@@ -382,4 +353,4 @@ Stack: TanStack Start + Router, React 19, Tailwind CSS v4, Vite 8, TanStack Quer
 
 ## License
 
-No `LICENSE` file yet: all rights reserved by default.
+[MIT](LICENSE).

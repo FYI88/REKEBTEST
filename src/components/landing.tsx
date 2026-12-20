@@ -142,7 +142,7 @@ export function Landing() {
   const nav = useNavigate();
   const [area, setArea] = useState("Tous");
   const [role, setRole] = useState<"passager" | "conducteur">("passager");
-  const ticker = ["5 DH le trajet", "Vérifié CNE + @etu.uae.ac.ma", "Réservation la veille", "Voiture ou moto", "Profs et personnel bienvenus", "Bouton SOS", "Cotisation essence"];
+  const ticker = ["5 DH le trajet", "Vérifié CNE + @etu.uae.ac.ma", "Réservation la veille", "Voiture ou moto", "Profs et personnel bienvenus", "SOS simulé", "Cotisation dans la démo"];
   const tryDemo = () => { setStore(() => ({ demoMode: true })); nav({ to: "/app" }); };
   const open = (path: "/app" | `/ride/${string}`) => {
     setStore(() => ({ demoMode: true }));
@@ -169,9 +169,9 @@ export function Landing() {
         <div className="reveal">
           <Tag className="bg-primary-soft">Réservé à la communauté ENSA Tanger</Tag>
           <h1 className="mt-5 font-display text-[clamp(3rem,7.5vw,6rem)] font-extrabold leading-[.85] tracking-tight">Réveil à 6h,<br />arrivée à 8h&nbsp;?<br /><span className="relative inline-block text-primary">C’est fini.<svg aria-hidden="true" className="absolute -bottom-3 left-0 w-full" viewBox="0 0 300 14" fill="none"><path d="M3 10C80 2 200 2 297 8" stroke="currentColor" strokeWidth="5" strokeLinecap="round" /></svg></span></h1>
-          <p className="mt-7 max-w-lg text-lg">Ceux qui ont une voiture ou une moto partent déjà vers l’ENSA. Remplis leurs places vides, ils remplissent leur réservoir. <b>Tout le monde gagne une heure.</b></p>
+          <p className="mt-7 max-w-lg text-lg">Ceux qui ont une voiture ou une moto partent déjà vers l’ENSA. Trouve une place sur leur trajet et vérifie où les rejoindre.</p>
           <div className="mt-8 flex flex-wrap gap-3"><Link to="/signup"><Button className="h-14 px-7 text-base">Créer mon compte <ArrowRight size={18} /></Button></Link><Button variant="paper" className="h-14 px-7 text-base" onClick={tryDemo}><Play size={16} />Essayer sans compte</Button></div>
-          <ul className="mt-6 flex flex-wrap gap-2">{[[BadgeCheck, "Membres vérifiés"], [Wallet, "Sans carte bancaire"], [ShieldCheck, "SOS intégré"]].map(([I, l]) => { const Icon = I as typeof BadgeCheck; return <li key={l as string}><Tag><Icon size={11} />{l as string}</Tag></li>; })}</ul>
+          <ul className="mt-6 flex flex-wrap gap-2">{[[BadgeCheck, "Trajets campus"], [Wallet, "Sans carte bancaire"], [ShieldCheck, "Sécurité en démo"]].map(([I, l]) => { const Icon = I as typeof BadgeCheck; return <li key={l as string}><Tag><Icon size={11} />{l as string}</Tag></li>; })}</ul>
         </div>
         <div className="reveal relative" style={{ animationDelay: "120ms" }}>
           <div className="rotate-2 overflow-hidden rounded-xl border-2 border-ink hard"><img src={campus} alt="Étudiants qui partagent une voiture vers le campus" width={1536} height={1024} className="aspect-[4/3] w-full object-cover" /></div>
@@ -180,7 +180,7 @@ export function Landing() {
             <p className="font-mono text-[10px] font-bold uppercase text-muted-foreground">Demain · 07:25</p>
             <p className="font-display text-lg font-extrabold">Boukhalef → ENSA</p><SeatDots trip={trips[0]} />
           </div>
-          <div className="absolute -bottom-5 right-2 flex items-center gap-2 rounded-full border-2 border-ink bg-card px-3 py-1.5 hard-sm"><Star size={14} className="fill-accent" /><span className="font-mono text-[11px] font-bold">4.8 · 312 membres</span></div>
+          <div className="absolute -bottom-5 right-2 flex items-center gap-2 rounded-full border-2 border-ink bg-card px-3 py-1.5 hard-sm"><Star size={14} className="fill-accent" /><span className="font-mono text-[11px] font-bold">Trajet de démo</span></div>
         </div>
       </section>
 
@@ -188,7 +188,8 @@ export function Landing() {
 
       <div className="overflow-hidden border-y-2 border-ink bg-ink py-3 text-ink-foreground" aria-hidden="true"><div className="marquee flex w-max gap-10 font-display text-xl font-bold">{[...ticker, ...ticker].map((t, i) => <span key={i} className="flex items-center gap-10">{t}<span className="text-accent">✺</span></span>)}</div></div>
 
-      <section aria-label="Chiffres clés" className="mx-auto grid max-w-6xl grid-cols-2 gap-3 px-5 pt-12 md:grid-cols-4">
+      <section aria-label="Chiffres de démonstration" className="mx-auto grid max-w-6xl grid-cols-2 gap-3 px-5 pt-12 md:grid-cols-4">
+        <p className="col-span-full font-mono text-xs font-bold uppercase text-muted-foreground">Chiffres fictifs de la démo</p>
         {platformStats.map((st, i) => <Reveal key={st.label} delay={i * 80}><div className="rounded-xl border-2 border-ink bg-card p-5 text-center hard-sm"><p className="font-display text-4xl font-extrabold text-primary"><CountUp value={st.value} /></p><p className="mt-1 font-mono text-[10px] font-bold uppercase text-muted-foreground">{st.label}</p></div></Reveal>)}
       </section>
 
@@ -214,7 +215,7 @@ export function Landing() {
         {[
           ["01", "Sans voiture", "Tu arrives à l’heure, reposé·e, pour le prix d’un café. Plus de bus bondé ni de taxi à 30 DH.", Users],
           ["02", "Avec voiture ou moto", "Tu fais déjà le trajet. Des places pleines = essence remboursée + éco-points + classement des top helpers.", Car],
-          ["03", "En confiance", "Chaque membre est validé par l’admin : CNE, email institutionnel et carte étudiante. Notation, partage live et SOS.", ShieldCheck],
+          ["03", "En confiance", "Chaque membre est validé par l’admin : CNE, email institutionnel et carte étudiante. Le suivi GPS et le SOS sont simulés dans la démo.", ShieldCheck],
         ].map(([n, t, d, I]) => { const Icon = I as typeof Car; return <article key={n as string} className="rounded-xl border-2 border-ink bg-card p-6 hard-sm odd:-rotate-1 even:rotate-1">
           <div className="flex items-center justify-between"><span className="font-mono text-sm font-bold text-primary">{n as string}</span><Icon /></div>
           <h3 className="mt-8 font-display text-2xl font-extrabold">{t as string}</h3><p className="mt-2 text-sm text-muted-foreground">{d as string}</p>
@@ -241,8 +242,8 @@ export function Landing() {
 
       <section className="mx-auto max-w-6xl px-5 pb-20">
         <div className="grid gap-6 rounded-xl border-2 border-ink bg-primary p-7 text-primary-foreground hard md:grid-cols-4 md:p-10">
-          <h2 className="font-display text-4xl font-extrabold leading-none md:col-span-1">Trois façons de payer.</h2>
-          {[["Wallet DH", "Débit auto de 5 DH, recharge cash au guichet. Remboursé si le conducteur annule."], ["Carte de points", "Tu conduis souvent ? Tes points paient tes trajets passagers."], ["Cotisation essence", "Le groupe se partage le plein de la semaine. Encore moins cher."]].map(([t, d]) =>
+          <h2 className="font-display text-4xl font-extrabold leading-none md:col-span-1">Paiement du trajet.</h2>
+          {[["Wallet DH", "Paiement d’une réservation réelle : wallet de 5 DH. Vérifie le remboursement dans ton billet si tu annules."], ["Carte de points", "Les points illustrent un mode de paiement dans la démo uniquement."], ["Cotisation essence", "Le partage du plein est présenté dans la démo, sans paiement réel."]].map(([t, d]) =>
             <div key={t} className="rounded-lg border-2 border-ink bg-card p-4 text-foreground"><p className="font-display text-xl font-extrabold">{t}</p><p className="mt-1 text-sm text-muted-foreground">{d}</p></div>)}
         </div>
       </section>
@@ -253,7 +254,7 @@ export function Landing() {
           <div className="grid gap-3 sm:grid-cols-2">{trustPoints.map((p, i) => { const I = [BadgeCheck, EyeOff, ShieldAlert, Star][i] ?? BadgeCheck; return <Reveal key={p.title} delay={i * 70}><article className="h-full rounded-xl border-2 border-ink bg-card p-5 hard-sm"><span className="grid h-10 w-10 place-items-center rounded-full border-2 border-ink bg-primary-soft"><I size={18} /></span><h3 className="mt-3 font-display text-xl font-extrabold">{p.title}</h3><p className="mt-1 text-sm text-muted-foreground">{p.body}</p></article></Reveal>; })}</div>
           <Reveal><div className="relative h-full rounded-xl border-2 border-ink bg-ink p-6 text-ink-foreground hard">
             <p className="font-mono text-[11px] font-bold uppercase text-ink-muted">Ton parcours de vérification</p>
-            <ol className="mt-4 grid gap-4">{[["Email ENSA confirmé", "@etu.uae.ac.ma ou @uae.ac.ma"], ["CNE ou matricule contrôlé", "validé par l’administration"], ["Carte étudiante vérifiée", "sous 24 h"], ["Badge « Profil vérifié »", "visible sur ta fiche"]].map(([t, d], i) => <li key={t} className="flex items-start gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink-foreground font-mono text-xs font-bold">{i + 1}</span><span><b className="block text-sm">{t}</b><span className="text-xs text-ink-muted">{d}</span></span></li>)}</ol>
+            <ol className="mt-4 grid gap-4">{[["Email ENSA confirmé", "@etu.uae.ac.ma ou @uae.ac.ma"], ["CNE ou matricule contrôlé", "selon les règles du pilote"], ["Carte étudiante vérifiée", "phase pilote"], ["Badge « Profil vérifié »", "visible sur ta fiche"]].map(([t, d], i) => <li key={t} className="flex items-start gap-3"><span className="grid h-8 w-8 shrink-0 place-items-center rounded-full border-2 border-ink-foreground font-mono text-xs font-bold">{i + 1}</span><span><b className="block text-sm">{t}</b><span className="text-xs text-ink-muted">{d}</span></span></li>)}</ol>
             <Stamp className="absolute -right-3 -top-4 h-20 w-20 text-sm">Vérifié<br />ENSA</Stamp>
           </div></Reveal>
         </div>
@@ -266,7 +267,8 @@ export function Landing() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 pb-20">
-        <h2 className="font-display text-4xl font-extrabold md:text-5xl">Ils roulent déjà ensemble.</h2>
+        <h2 className="font-display text-4xl font-extrabold md:text-5xl">Scénarios de démonstration.</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Exemples fictifs, pas des témoignages vérifiés.</p>
         <div className="mt-6 grid gap-4 md:grid-cols-3">
           {testimonials.map((t, i) => <Reveal key={t.name} delay={i * 80}><figure className="h-full rounded-xl border-2 border-ink bg-card p-5 hard-sm">
             <Quote size={20} className="text-primary" />

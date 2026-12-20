@@ -1,6 +1,7 @@
 -- RKEB ENSA Carpool — schema v1
 -- À exécuter UNE FOIS dans Supabase : SQL Editor → New query → coller → Run.
--- Puis exécuter seed.sql.
+-- Puis exécuter migration-booking-integrity.sql avant de connecter le client.
+-- seed.sql est facultatif et ses trajets sans conducteur ne sont pas réservables.
 
 -- ============ TABLES ============
 
@@ -186,7 +187,7 @@ create policy "bookings admin all" on bookings for all to authenticated using (p
 create policy "wallet read own" on wallet_transactions for select to authenticated using (user_id = auth.uid());
 create policy "wallet insert own" on wallet_transactions for insert to authenticated with check (user_id = auth.uid());
 create policy "wallet admin all" on wallet_transactions for all to authenticated using (public.is_admin());
--- NOTE Phase 3.x : déplacer débits/crédits dans un trigger Postgres sur bookings (ledger serviable).
+-- migration-booking-integrity.sql remplace les écritures client par des RPC atomiques.
 
 -- ratings : lecture publique (affichés sur les fiches trajets), écriture auteur
 create policy "ratings read public" on ratings for select to anon, authenticated using (true);

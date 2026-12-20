@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { useRouter } from "@tanstack/react-router";
+import { Link, useRouter } from "@tanstack/react-router";
 import { App } from "@capacitor/app";
 import { Capacitor } from "@capacitor/core";
 import { Network } from "@capacitor/network";
@@ -7,6 +7,7 @@ import { StatusBar } from "@capacitor/status-bar";
 import { WifiOff } from "lucide-react";
 import { toast } from "sonner";
 import { setStore, useStore } from "@/lib/store";
+import { useAuth } from "@/lib/auth";
 
 const EXIT_WINDOW_MS = 2000;
 const ROOT_PATHS = new Set(["/", "/app"]);
@@ -44,69 +45,46 @@ export function NativeBackButton() {
   return null;
 }
 
-export function OfflineBanner() {
+/** No reachability probe: use browser and native connection-change signals. */
+export function useConnectionStatus() {
   const [online, setOnline] = useState<boolean | null>(null);
-  const { demoMode } = useStore();
-  const router = useRouter();
-
   useEffect(() => {
     let active = true;
-    const checkConnection = async () => {
-      try {
-        const nativeStatus = Capacitor.isNativePlatform() ? await Network.getStatus() : null;
-        if (
-          (nativeStatus && !nativeStatus.connected) ||
-          (Capacitor.isNativePlatform() && nativeStatus?.connectionType === "none") ||
-          (!nativeStatus && !navigator.onLine)
-        ) {
-          if (active) setOnline(false);
-          return;
-        }
-        const response = await fetch(
-          "https://www.cloudflare.com/cdn-cgi/trace?rkeb=" + Date.now(),
-          {
-            method: "GET",
-            mode: "cors",
-            cache: "no-store",
-            signal: AbortSignal.timeout(5000),
-          },
-        );
-        if (active) setOnline(response.ok);
-      } catch {
-        if (active) setOnline(false);
-      }
+    let version = 0;
+    const onBrowserConnectionChange = () => {
+      if (active) setOnline(navigator.onLine);
     };
-    const handleConnectivityChange = () => void checkConnection();
-    const handleVisibilityChange = () => {
-      if (document.visibilityState === "visible") handleConnectivityChange();
-    };
-    window.addEventListener("online", handleConnectivityChange);
-    window.addEventListener("offline", handleConnectivityChange);
-    window.addEventListener("focus", handleConnectivityChange);
-    document.addEventListener("visibilitychange", handleVisibilityChange);
-    const poll = window.setInterval(handleConnectivityChange, 20000);
-    void checkConnection();
-    if (Capacitor.isNativePlatform()) {
-      const listener = Network.addListener("networkStatusChange", handleConnectivityChange);
+    onBrowserConnectionChange();
+    if (!Capacitor.isNativePlatform()) {
+      window.addEventListener("online", onBrowserConnectionChange);
+      window.addEventListener("offline", onBrowserConnectionChange);
       return () => {
         active = false;
-        window.clearInterval(poll);
-        window.removeEventListener("online", handleConnectivityChange);
-        window.removeEventListener("offline", handleConnectivityChange);
-        window.removeEventListener("focus", handleConnectivityChange);
-        document.removeEventListener("visibilitychange", handleVisibilityChange);
-        void listener.then((l) => l.remove());
+        window.removeEventListener("online", onBrowserConnectionChange);
+        window.removeEventListener("offline", onBrowserConnectionChange);
       };
     }
+    const listener = Network.addListener("networkStatusChange", (status) => {
+      version++;
+      if (active) setOnline(status.connected);
+    });
+    const current = version;
+    void Network.getStatus().then((status) => {
+      if (active && current === version) setOnline(status.connected);
+    }).catch(onBrowserConnectionChange);
     return () => {
       active = false;
-      window.clearInterval(poll);
-      window.removeEventListener("online", handleConnectivityChange);
-      window.removeEventListener("offline", handleConnectivityChange);
-      window.removeEventListener("focus", handleConnectivityChange);
-      document.removeEventListener("visibilitychange", handleVisibilityChange);
+      void listener.then((handle) => handle.remove()).catch(() => undefined);
     };
   }, []);
+  return online;
+}
+
+export function OfflineBanner() {
+  const online = useConnectionStatus();
+  const { demoMode } = useStore();
+  const { session } = useAuth();
+  const router = useRouter();
 
   if (online !== false) return null;
 
@@ -121,12 +99,15 @@ export function OfflineBanner() {
       className="sticky top-0 z-50 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 border-b-2 border-ink bg-accent px-4 py-2 text-center text-xs font-bold text-accent-foreground"
     >
       <WifiOff size={14} aria-hidden="true" />
-      <span>
-        Hors ligne · la connexion par compte est indisponible, la démo fonctionne sans réseau.
-      </span>
-      <button type="button" onClick={startDemo} className="underline underline-offset-2">
-        {demoMode ? "Continuer en mode démo" : "Ouvrir le mode démo"}
-      </button>
+      {session ? <>
+        <span>Hors ligne · tes billets enregistrés sur cet appareil restent consultables.</span>
+        <Link to="/trips" className="underline underline-offset-2">Mes billets</Link>
+      </> : <>
+        <span>Hors ligne · la démo fonctionne sans réseau.</span>
+        <button type="button" onClick={startDemo} className="underline underline-offset-2">
+          {demoMode ? "Continuer en mode démo" : "Ouvrir le mode démo"}
+        </button>
+      </>}
     </div>
   );
 }

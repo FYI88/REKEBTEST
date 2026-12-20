@@ -1,6 +1,6 @@
 export type Trip = {
   id: string; driver: string; initials: string; status: string; rating: number; trips: number;
-  from: string; pickups: string[]; time: string; arrival: string; date: string; slot: "Matin" | "Soir";
+  from: string; pickups: string[]; time: string; arrival: string; date: string; dateISO?: string; slot: "Matin" | "Soir";
   vehicle: "Voiture" | "Moto"; car: string; plate: string; seats: number; total: number;
   preference: "Musique" | "Silence" | "Discussion"; color: string; lastMinute?: boolean; recurring?: boolean;
 };
@@ -103,7 +103,7 @@ export const platformStats = [
 export const howItWorks = [
   { n: "1", title: "Crée ton compte", body: "Email @etu.uae.ac.ma ou @uae.ac.ma, CNE ou matricule. L’admin valide ton profil." },
   { n: "2", title: "Choisis ton trajet", body: "Filtre par quartier, créneau, voiture ou moto, puis choisis le pickup le plus proche." },
-  { n: "3", title: "Réserve pour 5 DH", body: "Wallet, carte de points ou cotisation essence. Tu reçois ton billet QR." },
+  { n: "3", title: "Réserve pour 5 DH", body: "En mode connecté, paie avec le Wallet. Les points et la cotisation sont réservés à la démo." },
   { n: "4", title: "Monte et note", body: "Montre le QR au conducteur, arrive à l’heure, puis note le trajet." },
 ] as const;
 
@@ -116,7 +116,7 @@ export const testimonials = [
 export const faq = [
   { q: "Qui peut utiliser Rkeb ?", a: "Les étudiants, professeurs et membres du personnel de l’ENSA Tanger, avec une adresse @etu.uae.ac.ma ou @uae.ac.ma. Chaque profil est validé par l’administration." },
   { q: "Pourquoi 5 DH, toujours ?", a: "Un prix fixe évite les négociations et reste accessible à un budget étudiant. Les conducteurs gagnent des éco-points en plus." },
-  { q: "Comment je paie ?", a: "Trois options : Wallet (recharge cash au guichet BDE), carte de points gagnés en conduisant, ou cotisation essence hebdomadaire partagée." },
+  { q: "Comment je paie ?", a: "Le Wallet permet de payer une place en mode connecté. Les points et la cotisation essence sont des simulations de la démo." },
   { q: "Et si le conducteur annule ?", a: "Ta place est remboursée automatiquement sur ton wallet. Tu peux aussi annuler toi-même depuis Mes billets." },
   { q: "Que fait le bouton SOS ?", a: "Dans ce prototype, le SOS est une simulation : aucun contact ni service d’urgence n’est appelé. Le partage transmet un lien de trajet, pas une position GPS réelle. La page Sécurité explique ces limites." },
   { q: "Je n’ai pas de compte, je peux essayer ?", a: "Oui : le mode démo (persona Amine) rend toute l’app cliquable sans compte ni connexion réseau." },
@@ -132,7 +132,7 @@ export const driverSteps = [
 export const trustPoints = [
   { title: "Profil vérifié", body: "CNE ou matricule, email @etu.uae.ac.ma ou @uae.ac.ma et carte étudiante contrôlés par l’admin." },
   { title: "Numéro masqué", body: "Le chat du trajet te permet de te coordonner sans jamais partager ton téléphone." },
-  { title: "SOS et partage live", body: "Un bouton alerte ton contact d’urgence et l’administration, un lien permet à un proche de te suivre." },
+  { title: "SOS et partage en démo", body: "Le SOS est simulé : aucun contact ni service d’urgence n’est alerté. Le lien de suivi n’affiche pas de position GPS en direct." },
   { title: "Avis et notes", body: "Chaque trajet se note. Les conducteurs fiables remontent, les autres disparaissent." },
 ] as const;
 

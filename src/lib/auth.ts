@@ -2,6 +2,7 @@ import { useSyncExternalStore } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { supabase } from "@/lib/supabase";
 import { me } from "@/lib/demo-data";
+import { bindOfflineTicketsToUser, clearOfflineTickets, ticketStorage } from "@/lib/pickup-ticket";
 
 export type AuthProfile = {
   id: string;
@@ -42,23 +43,38 @@ export async function fetchProfile(id: string): Promise<AuthProfile | null> {
   };
 }
 
-async function syncProfile(session: Session | null) {
-  if (!session?.user) {
-    set({ profile: null });
-    return;
+let profileRequest = 0;
+
+function applySession(session: Session | null, signedOut = false) {
+  const userId = session?.user.id;
+  const storage = ticketStorage();
+  if (storage) {
+    if (userId) bindOfflineTicketsToUser(storage, userId);
+    else if (signedOut) clearOfflineTickets(storage);
   }
-  set({ profile: await fetchProfile(session.user.id) });
+  if (state.session?.user.id !== userId || !userId) {
+    set({ session, profile: null, loading: false });
+  } else {
+    set({ session, loading: false });
+  }
+  const request = ++profileRequest;
+  if (!userId) return;
+  void fetchProfile(userId).then((profile) => {
+    if (request === profileRequest && state.session?.user.id === userId) set({ profile });
+  });
 }
 
 if (typeof window !== "undefined") {
-  supabase.auth.onAuthStateChange((_event, session) => {
-    set({ session, loading: false });
-    void syncProfile(session);
+  supabase.auth.onAuthStateChange((event, session) => {
+    applySession(session, event === "SIGNED_OUT");
   });
   void supabase.auth.getSession().then(({ data }) => {
-    set({ session: data.session, loading: false });
-    void syncProfile(data.session);
+    if (state.loading) applySession(data.session);
   });
+}
+
+export function isCurrentUser(userId: string): boolean {
+  return state.session?.user.id === userId;
 }
 
 export function useAuth() {
@@ -92,7 +108,7 @@ export type Identity = {
 
 /** Profil affiché : le vrai compte connecté, sinon la persona de démo (Amine). */
 export function useIdentity(): Identity {
-  const { profile } = useAuth();
+  const { profile, session, loading } = useAuth();
   if (profile) {
     return {
       name: profile.fullName,
@@ -104,6 +120,9 @@ export function useIdentity(): Identity {
       verified: profile.verified,
       isDemo: false,
     };
+  }
+  if (session || loading) {
+    return { name: session ? "Compte ENSA" : "Chargement…", initials: "—", email: "—", role: "—", filiere: "—", cne: "—", verified: false, isDemo: false };
   }
   return { name: me.name, initials: me.initials, email: me.email, role: "passager", filiere: me.filiere, cne: me.cne, verified: true, isDemo: true };
 }
@@ -152,7 +171,11 @@ export async function signUpWithPassword(input: {
 }
 
 export async function signOutUser() {
-  await supabase.auth.signOut();
+  const owner = state.session?.user.id;
+  const { error } = await supabase.auth.signOut({ scope: "local" });
+  if (error) throw error;
+  const storage = ticketStorage();
+  if (storage && owner) clearOfflineTickets(storage, owner);
 }
 
 export function friendlyAuthError(message: string): string {
